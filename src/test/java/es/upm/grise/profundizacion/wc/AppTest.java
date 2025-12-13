@@ -2,8 +2,6 @@ package es.upm.grise.profundizacion.wc;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
@@ -11,12 +9,9 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.io.PrintStream;
-import java.nio.channels.FileChannel;
-import java.nio.channels.FileLock;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
 
 public class AppTest {
 
@@ -42,7 +37,6 @@ public class AppTest {
         }
     }
 
-
     @Test
     public void testUsageMessageWhenNoArgs() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
@@ -52,7 +46,66 @@ public class AppTest {
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
     }
 
-    
+    @Test
+    public void testErrorMessageWhenWrongArgs() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"arg1"});
+        
+        assertEquals("Wrong arguments!\n".trim(), output.toString().trim());
+    }
 
+    @Test
+    public void testErrorMessageWhenNoFile() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"arg1", "arg2"});
+        
+        assertEquals("Cannot find file: arg2\n".trim(), output.toString().trim());
+    }
 
+    @Test
+    public void testErrorMessageWhenArgsNotStartingByHyphen() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"arg1", testFile.toString()});
+        
+        assertEquals("The commands do not start with -", output.toString().trim());
+    }
+
+    @Test
+    public void testErrorMessageUnrecognizedCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"-a", testFile.toString()});
+        
+        assertEquals("Unrecognized command: a", output.toString().trim());
+    }
+
+    @Test
+    public void testCharCount() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"-c", testFile.toString()});
+        
+        assertEquals("109\t" + testFile.toString(), output.toString().trim());
+    }
+
+    @Test
+    public void testLineCount() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"-l", testFile.toString()});
+        
+        assertEquals("7\t" + testFile.toString(), output.toString().trim());
+    }
+
+    @Test
+    public void testWordCount() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"-w", testFile.toString()});
+        
+        assertEquals("20\t" + testFile.toString(), output.toString().trim());
+    }
 }

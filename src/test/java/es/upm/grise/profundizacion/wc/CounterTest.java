@@ -14,7 +14,7 @@ public class CounterTest {
 
     @Test
     public void testCountCharactersWordsAndLines() throws IOException {
-        String content = "Esta frase\nes un ejemplo para\nel test de recuento.\n";
+        String content = "Esta frase\nes un\tejemplo para\nel test de recuento.\n";
         BufferedReader reader = new BufferedReader(new StringReader(content));
         
         Counter counter = new Counter(reader);
@@ -23,7 +23,4 @@ public class CounterTest {
         assertEquals(3, counter.getNumberLines());
         assertEquals(10, counter.getNumberWords());
     }
-   
-
 }
-
