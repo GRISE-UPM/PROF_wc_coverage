@@ -44,5 +44,4 @@ public class Counter {
 	public int getNumberWords() {
 		return numberWords;
 	}
-	
 }
