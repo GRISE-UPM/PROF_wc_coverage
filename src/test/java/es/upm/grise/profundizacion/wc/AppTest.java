@@ -2,6 +2,7 @@ package es.upm.grise.profundizacion.wc;
 
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -17,14 +18,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.Set;
 
 public class AppTest {
 
     private static Path testFile = Paths.get("ejemplo.txt");
+    private static final String TEXT = "kjdbvws wonvwofjw\n sdnfwijf ooj    kjndfohwouer 21374 vehf\n jgfosj\n\nskfjwoief ewjf\n\n\ndkfgwoihgpw vs wepfjwfin";
+    private static final int CHARACTERS = TEXT.length();
+    private static final int LINES = 7;
+    private static final int WORDS = 20;
+
 
     @BeforeAll
     public static void setup() throws IOException {
-        Files.writeString(testFile, "kjdbvws wonvwofjw\n sdnfwijf ooj    kjndfohwouer 21374 vehf\n jgfosj\n\nskfjwoief ewjf\n\n\ndkfgwoihgpw vs wepfjwfin");
+        Files.writeString(testFile, TEXT);
     }
 
     @AfterAll
@@ -52,7 +59,156 @@ public class AppTest {
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
     }
 
+    @Test
+    public void testUsageMessageWhenOneArg() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"a"});
+        
+        assertEquals("Wrong arguments!\n".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUsageMessageWhenMoreThanTwoArgs() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"a", "b", "c"});
+        
+        assertEquals("Wrong arguments!\n".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUsageMessageWhenIncorrectFile() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = "b";
+        App.main(new String[] {"a", file});
+        
+        assertEquals(("Cannot find file: " + file + "\n").trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUsageMessageWhenIncorrectFlags() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"a", file});
+        
+
+        assertEquals("The commands do not start with -\n".trim(), output.toString().trim());
+    }
+
+
+    @Test
+    public void testNoCommands() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-", file});
+        
+
+        assertEquals(("\t" + file+ "\n").trim(), output.toString().trim());
+    }
     
 
+
+
+    @Test
+    public void testCharacterCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-c", file});
+        
+
+        assertEquals(("\t" + CHARACTERS + "\t" + file+ "\n").trim(), output.toString().trim());
+    }
+
+
+    @Test
+    public void testMultipleCharacterCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+        App.main(new String[] {"-cc", file});
+        
+
+        assertEquals(("\t" + CHARACTERS + "\t" + CHARACTERS + "\t" + file+ "\n").trim(), output.toString().trim());
+    }
+    @Test
+    public void testLineCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-l", file});
+        
+
+        assertEquals(("\t" + LINES + "\t" + file+ "\n").trim(), output.toString().trim());
+    }
+
+
+    @Test
+    public void testMultipleLineCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-ll", file});
+        
+
+        assertEquals(("\t" + LINES + "\t" + LINES + "\t" + file+ "\n").trim(), output.toString().trim());
+    }
+    @Test
+    public void testWordCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-w", file});
+        
+
+        assertEquals(("\t" + WORDS + "\t" + file+ "\n").trim(), output.toString().trim());
+    }
+
+
+    @Test
+    public void testMultipleWordCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-ww", file});
+        
+
+        assertEquals(("\t" + WORDS + "\t" + WORDS + "\t" + file+ "\n").trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testAllCommands() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-clw", file});
+        
+
+        assertEquals(("\t" + CHARACTERS + "\t" + LINES + "\t" + WORDS + "\t" + file+ "\n").trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUsageMessageWhenIncorrectCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        App.main(new String[] {"-x", file});
+        
+
+        assertEquals("Unrecognized command: x\n".trim(), output.toString().trim());
+    }
 
 }
