@@ -1,9 +1,6 @@
 package es.upm.grise.profundizacion.wc;
 
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
@@ -17,6 +14,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+
+//No es posible alcanzar el 100% de cobertura en el bloque catch (IOException) asociado al constructor de Counter.
+//Esa excepción no puede ser provocada desde un test unitario sin modificar el código de producción.
 
 public class AppTest {
 
@@ -52,7 +55,66 @@ public class AppTest {
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
     }
 
-    
+    @Test
+    public void testUsageMessageWhenMoreThanTwoArgs() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"asdasd", "asdfasf", "afafa"});
+
+        assertEquals("Wrong arguments!".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUsageNonexistentFileAsArg() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"-clw", "esto_no_existe.txt"});
+
+        assertEquals("Cannot find file: esto_no_existe.txt".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testCommandsWithoutDash() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"clw", testFile.toString()});
+
+        assertEquals(
+                "The commands do not start with -", output.toString().trim());
+    }
+
+    @Test
+    public void testUnrecognizedCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-cx", testFile.toString()});
+
+        assertEquals(
+                "Unrecognized command: x",
+                output.toString().trim()
+        );
+    }
+
+    int nLines = 7;
+    int nWords = 20;
+    int nChars = 109;
+
+    @Test
+    public void testCorrectExecutionCLW() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-clw", testFile.toString()});
+
+        assertEquals(
+                nChars+"\t"+nLines+"\t"+nWords+"\t" + testFile,
+                output.toString().trim()
+        );
+    }
+
+
 
 
 }
