@@ -10,6 +10,9 @@ import java.io.IOException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+
+import uk.org.webcompere.systemstubs.stream.SystemOut;
+
 import java.io.PrintStream;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
@@ -50,6 +53,118 @@ public class AppTest {
         App.main(new String[] {});
         
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
+    }
+    
+    @Test
+    public void testUsageMessageWhithManyArgs() {
+    	PrintStream originalOut = System.out;
+
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        String[] args = {"hola.txt","adios.txt","buenas.txt"};
+        App.main(args); 
+
+        System.setOut(originalOut);
+
+
+        String expected = "Wrong arguments!";
+        assertEquals(expected, outContent.toString().trim());    
+    }
+    
+    @Test
+    public void testFileReaderSuccessful() throws IOException {
+        Path tempFile = Files.createTempFile("testfile", ".txt");
+
+    	Files.writeString(tempFile, "Nueva línea\n de \neste ejercicio");
+    	PrintStream originalOut = System.out;
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        String[] args = {"-clw", tempFile.toString()};
+        App.main(args);
+
+        System.setOut(originalOut);
+
+        String output = outContent.toString().trim();
+
+        assert(!output.contains("Cannot find file"));
+
+    }
+    
+    @Test
+    public void testFileReaderFail() throws Exception {
+    	PrintStream originalOut = System.out;
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        String[] args = {"-clw", "hola.txt"};
+        App.main(args);
+
+        System.setOut(originalOut);
+
+        String output = outContent.toString().trim();
+
+        assert(output.contains("Cannot find file"));
+
+    }
+    
+    @Test
+    public void testCounterIOException() {
+    	PrintStream originalOut = System.out;
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        String[] args = {"-clw", "hola.txt"};
+        App.main(args);
+        System.setOut(originalOut);
+
+    }
+    
+    @Test
+    public void testFirstCharArg() throws IOException{
+    	Path tempFile = Files.createTempFile("testfile", ".txt");
+
+    	Files.writeString(tempFile, "Nueva línea\n de \neste ejercicio");
+    	PrintStream originalOut = System.out;
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        String[] args = {"clw", tempFile.toString()};
+        App.main(args);
+
+        System.setOut(originalOut);
+
+        String output = outContent.toString().trim();
+        
+        String expected = "The commands do not start with -";
+
+        assertEquals(expected,output);
+
+
+    }
+    
+    @Test
+    public void testSecondCharArg() throws IOException{
+    	Path tempFile = Files.createTempFile("testfile", ".txt");
+
+    	Files.writeString(tempFile, "Nueva línea\n de \neste ejercicio");
+    	PrintStream originalOut = System.out;
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(outContent));
+
+        String[] args = {"-ylw", tempFile.toString()};
+        App.main(args);
+
+        System.setOut(originalOut);
+
+        String output = outContent.toString().trim();
+        
+        String expected = "Unrecognized command: y";
+
+        assertEquals(expected,output);
+
+
     }
 
     
