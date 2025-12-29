@@ -1,24 +1,24 @@
 package es.upm.grise.profundizacion.wc;
 
-
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.Mockito.mockConstruction;
+import static org.mockito.Mockito.when;
 
+import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedConstruction;
+
 import java.io.PrintStream;
-import java.nio.channels.FileChannel;
-import java.nio.channels.FileLock;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
-import java.util.Set;
 
 public class AppTest {
 
@@ -27,7 +27,6 @@ public class AppTest {
     private static final int CHARACTERS = TEXT.length();
     private static final int LINES = 7;
     private static final int WORDS = 20;
-
 
     @BeforeAll
     public static void setup() throws IOException {
@@ -49,13 +48,12 @@ public class AppTest {
         }
     }
 
-
     @Test
     public void testUsageMessageWhenNoArgs() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
         App.main(new String[] {});
-        
+
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
     }
 
@@ -63,8 +61,8 @@ public class AppTest {
     public void testUsageMessageWhenOneArg() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
-        App.main(new String[] {"a"});
-        
+        App.main(new String[] { "a" });
+
         assertEquals("Wrong arguments!\n".trim(), output.toString().trim());
     }
 
@@ -72,8 +70,8 @@ public class AppTest {
     public void testUsageMessageWhenMoreThanTwoArgs() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
-        App.main(new String[] {"a", "b", "c"});
-        
+        App.main(new String[] { "a", "b", "c" });
+
         assertEquals("Wrong arguments!\n".trim(), output.toString().trim());
     }
 
@@ -82,9 +80,22 @@ public class AppTest {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
         String file = "b";
-        App.main(new String[] {"a", file});
-        
+        App.main(new String[] { "a", file });
+
         assertEquals(("Cannot find file: " + file + "\n").trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUsageMessageWhenReadError() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        String file = testFile.toString();
+
+        try(MockedConstruction<BufferedReader> mocked = mockConstruction(BufferedReader.class, (mock, context) -> {when(mock.read()).thenThrow(new IOException("Forced Read exception"));})) {
+            App.main(new String[] { "a", file });
+        }
+
+        assertEquals(("Error reading file: " + file + "\n").trim(), output.toString().trim());
     }
 
     @Test
@@ -93,12 +104,10 @@ public class AppTest {
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"a", file});
-        
+        App.main(new String[] { "a", file });
 
         assertEquals("The commands do not start with -\n".trim(), output.toString().trim());
     }
-
 
     @Test
     public void testNoCommands() {
@@ -106,14 +115,10 @@ public class AppTest {
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-", file});
-        
+        App.main(new String[] { "-", file });
 
-        assertEquals(("\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + file + "\n").trim(), output.toString().trim());
     }
-    
-
-
 
     @Test
     public void testCharacterCommand() {
@@ -121,35 +126,31 @@ public class AppTest {
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-c", file});
-        
+        App.main(new String[] { "-c", file });
 
-        assertEquals(("\t" + CHARACTERS + "\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + CHARACTERS + "\t" + file + "\n").trim(), output.toString().trim());
     }
-
 
     @Test
     public void testMultipleCharacterCommand() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
-        App.main(new String[] {"-cc", file});
-        
+        App.main(new String[] { "-cc", file });
 
-        assertEquals(("\t" + CHARACTERS + "\t" + CHARACTERS + "\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + CHARACTERS + "\t" + CHARACTERS + "\t" + file + "\n").trim(), output.toString().trim());
     }
+
     @Test
     public void testLineCommand() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-l", file});
-        
+        App.main(new String[] { "-l", file });
 
-        assertEquals(("\t" + LINES + "\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + LINES + "\t" + file + "\n").trim(), output.toString().trim());
     }
-
 
     @Test
     public void testMultipleLineCommand() {
@@ -157,23 +158,21 @@ public class AppTest {
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-ll", file});
-        
+        App.main(new String[] { "-ll", file });
 
-        assertEquals(("\t" + LINES + "\t" + LINES + "\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + LINES + "\t" + LINES + "\t" + file + "\n").trim(), output.toString().trim());
     }
+
     @Test
     public void testWordCommand() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-w", file});
-        
+        App.main(new String[] { "-w", file });
 
-        assertEquals(("\t" + WORDS + "\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + WORDS + "\t" + file + "\n").trim(), output.toString().trim());
     }
-
 
     @Test
     public void testMultipleWordCommand() {
@@ -181,10 +180,9 @@ public class AppTest {
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-ww", file});
-        
+        App.main(new String[] { "-ww", file });
 
-        assertEquals(("\t" + WORDS + "\t" + WORDS + "\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + WORDS + "\t" + WORDS + "\t" + file + "\n").trim(), output.toString().trim());
     }
 
     @Test
@@ -193,10 +191,10 @@ public class AppTest {
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-clw", file});
-        
+        App.main(new String[] { "-clw", file });
 
-        assertEquals(("\t" + CHARACTERS + "\t" + LINES + "\t" + WORDS + "\t" + file+ "\n").trim(), output.toString().trim());
+        assertEquals(("\t" + CHARACTERS + "\t" + LINES + "\t" + WORDS + "\t" + file + "\n").trim(),
+                output.toString().trim());
     }
 
     @Test
@@ -205,10 +203,15 @@ public class AppTest {
         System.setOut(new PrintStream(output));
         String file = testFile.toString();
 
-        App.main(new String[] {"-x", file});
-        
+        App.main(new String[] { "-x", file });
 
         assertEquals("Unrecognized command: x\n".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testConstructMain() {
+        App mainApp = assertDoesNotThrow(App::new, "Constructing App does not fail");
+        assertNotNull(mainApp, "Constructed App is not null");
     }
 
 }
