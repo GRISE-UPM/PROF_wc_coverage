@@ -23,7 +23,16 @@ public class CounterTest {
         assertEquals(3, counter.getNumberLines());
         assertEquals(10, counter.getNumberWords());
     }
-   
+   @Test
+    public void testEmptyFile() throws IOException {
+        BufferedReader reader = new BufferedReader(new StringReader(""));
+        Counter counter = new Counter(reader);
+
+        assertEquals(0, counter.getNumberCharacters());
+        assertEquals(0, counter.getNumberLines());
+        assertEquals(0, counter.getNumberWords());
+    }
+
 
 }
 

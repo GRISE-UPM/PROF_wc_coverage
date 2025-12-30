@@ -51,8 +51,58 @@ public class AppTest {
         
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
     }
+    @Test
+    public void testWrongArguments() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
 
-    
+        App.main(new String[] {"-c"});
 
+        assertEquals("Wrong arguments!", output.toString().trim());
+    }
+    @Test
+    public void testFileNotFound() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
 
+        App.main(new String[] {"-c", "noexiste.txt"});
+
+        assertEquals("Cannot find file: noexiste.txt", output.toString().trim());
+    }
+    @Test
+    public void testCommandsWithoutDash() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"c", testFile.toString()});
+
+        assertEquals("The commands do not start with -", output.toString().trim());
+    }
+    @Test
+    public void testUnrecognizedCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-x", testFile.toString()});
+
+        assertEquals("Unrecognized command: x", output.toString().trim());
+    }
+    @Test
+    public void testCountCharacters() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-c", testFile.toString()});
+
+        assertTrue(output.toString().contains(testFile.toString()));
+    }
+    @Test
+    public void testMultipleCommands() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-clw", testFile.toString()});
+
+        assertTrue(output.toString().contains(testFile.toString()));
+    }
 }
