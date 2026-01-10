@@ -42,17 +42,59 @@ public class AppTest {
         }
     }
 
-
     @Test
     public void testUsageMessageWhenNoArgs() {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         System.setOut(new PrintStream(output));
         App.main(new String[] {});
-        
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
     }
 
-    
+    @Test
+    public void testClassApp() {
+        App app = new App();
+        assertTrue(app instanceof App);
+    }
 
+    @Test
+    public void testWrongArgs() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] { "ejemplo.txt" });
+        assertEquals("Wrong arguments!".trim(), output.toString().trim());
+    }
 
+    @Test
+    public void testFileNotFound() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] { "-c", "casa.txt" });
+        assertEquals("Cannot find file: casa.txt".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testCommandErrorStart() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] { "c", "ejemplo.txt" });
+        assertEquals("The commands do not start with -".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUnrecognizedCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] { "-x", "ejemplo.txt" });
+        assertEquals("Unrecognized command: x".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testAppAllCount() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] { "-clw", "ejemplo.txt" });
+        String out = output.toString().trim();
+        assertTrue(out.contains("ejemplo.txt"));
+        assertEquals("109\t7\t20\tejemplo.txt".trim(), output.toString().trim());
+    }
 }
