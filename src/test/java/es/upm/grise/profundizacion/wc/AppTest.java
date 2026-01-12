@@ -52,7 +52,81 @@ public class AppTest {
         assertEquals("Usage: wc [-clw file]\n".trim(), output.toString().trim());
     }
 
-    
+    @Test
+    public void testArgumentsLengthDifferentThanTwo(){
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+        App.main(new String[] {"-c"});
+
+        assertEquals("Wrong arguments!".trim(), output.toString().trim());
+    }
+    @Test
+    public void testFileNotFound() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-c", "no_existe.txt"});
+        assertEquals("Cannot find file: no_existe.txt".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testCommandWithoutDash() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"c",testFile.toString()});
+        assertEquals("The commands do not start with -".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testUnrecognizedCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-x",testFile.toString()});
+        assertEquals("Unrecognized command: x".trim(), output.toString().trim());
+    }
+
+    @Test
+    public void testCountCharacters() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-c",testFile.toString()});
+        String result = output.toString().trim();
+        assertTrue(result.endsWith(testFile.toString()));
+    }
+
+    @Test
+    public void testCountLines() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-l",testFile.toString()});
+        String result = output.toString().trim();
+        assertTrue(result.endsWith(testFile.toString()));
+    }
+
+    @Test
+    public void testCountWords() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-w",testFile.toString()});
+        String result = output.toString().trim();
+        assertTrue(result.endsWith(testFile.toString()));
+    }
+
+    @Test
+    public void testCombinedCommand() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(output));
+
+        App.main(new String[] {"-clw",testFile.toString()});
+        String result = output.toString().trim();
+        assertTrue(result.endsWith(testFile.toString()));
+    }
+
 
 
 }
